@@ -9,7 +9,7 @@ namespace Vyron.BuildingBlocks;
 public static partial class CredentialGenerator
 {
     private const string Upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-    private const string Lower = "abcdefghijkmnopqrstuvwxyz";
+    private const string Lower = "abcdefghijkmnpqrstuvwxyz";
     private const string Digits = "23456789";
     private const string Symbols = "!#$%";
     private const string Alphabet = Upper + Lower + Digits + Symbols;      // no look-alike characters

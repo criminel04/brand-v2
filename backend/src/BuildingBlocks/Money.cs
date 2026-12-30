@@ -26,7 +26,9 @@ public readonly record struct Money(decimal Amount, string Currency)
         for (var i = 0; i < decimals; i++) unit /= 10m;
 
         var sum = ratios.Sum();
-        var shares = ratios.Select(r => Math.Round(Amount * r / sum, decimals, MidpointRounding.ToZero)).ToArray();
+        // Lambdas in a struct cannot read instance members (CS1673), so copy them first.
+        var (total, currency) = (Amount, Currency);
+        var shares = ratios.Select(r => Math.Round(total * r / sum, decimals, MidpointRounding.ToZero)).ToArray();
         var remainder = Amount - shares.Sum();
         for (var i = 0; i < shares.Length && remainder >= unit; i++)
         {
@@ -34,7 +36,7 @@ public readonly record struct Money(decimal Amount, string Currency)
             shares[i] += unit;
             remainder -= unit;
         }
-        return shares.Select(a => new Money(a, Currency)).ToList();
+        return shares.Select(a => new Money(a, currency)).ToList();
     }
 
     private void EnsureSame(Money other)
