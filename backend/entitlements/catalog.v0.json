@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "status": "PROPOSED v0 — mirrors the draft matrix in docs/PLAN_ENTITLEMENTS.md; needs owner approval (D-04). No prices.",
+    "modes": {"r": "read-only after downgrade (data preserved, no create/edit/export/operate)", "h": "hidden/locked after downgrade (no data exposed)"}
+  },
+  "plans": [
+    {"id": "START", "rank": 0, "maxStores": 1},
+    {"id": "GROW", "rank": 1, "maxStores": 1},
+    {"id": "ELITE", "rank": 2, "maxStores": null}
+  ],
+  "features": [
+    {"id": "catalog.product.basic", "module": "catalog", "minPlan": "START", "onDowngrade": "r", "dependsOn": [], "src": "P"},
+    {"id": "catalog.category.manage", "module": "catalog", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["catalog.product.basic"], "src": "P"},
+    {"id": "pos.sale.create", "module": "pos", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["catalog.product.basic"], "src": "P"},
+    {"id": "pos.scan.barcode", "module": "pos", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["catalog.product.basic"], "src": "P"},
+    {"id": "sales.invoice.basic", "module": "sales", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["pos.sale.create"], "src": "P"},
+    {"id": "pos.discount", "module": "pos", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["pos.sale.create"], "src": "A"},
+    {"id": "pos.return", "module": "pos", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["pos.sale.create"], "src": "A"},
+    {"id": "pos.payment.split", "module": "pos", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["pos.sale.create"], "src": "A"},
+    {"id": "pos.receipt.print", "module": "pos", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["pos.sale.create"], "src": "A"},
+    {"id": "inventory.stock.basic", "module": "inventory", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["catalog.product.basic"], "src": "P"},
+    {"id": "crm.customer.basic", "module": "crm", "minPlan": "START", "onDowngrade": "r", "dependsOn": [], "src": "P"},
+    {"id": "crm.debt.basic", "module": "crm", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["crm.customer.basic"], "src": "A"},
+    {"id": "purchasing.supplier.basic", "module": "purchasing", "minPlan": "START", "onDowngrade": "r", "dependsOn": [], "src": "P"},
+    {"id": "reports.basic", "module": "reports", "minPlan": "START", "onDowngrade": "r", "dependsOn": [], "src": "P"},
+    {"id": "reports.export.csv", "module": "reports", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["reports.basic"], "src": "A"},
+    {"id": "staff.account.basic", "module": "staff", "minPlan": "START", "onDowngrade": "r", "dependsOn": [], "src": "P"},
+    {"id": "staff.permission.basic", "module": "staff", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["staff.account.basic"], "src": "P"},
+    {"id": "sync.offline.pos", "module": "sync", "minPlan": "START", "onDowngrade": "r", "dependsOn": ["pos.sale.create"], "src": "A"},
+
+    {"id": "purchasing.order.advanced", "module": "purchasing", "minPlan": "GROW", "onDowngrade": "r", "dependsOn": ["purchasing.supplier.basic"], "src": "P"},
+    {"id": "finance.expense.manage", "module": "finance", "minPlan": "GROW", "onDowngrade": "r", "dependsOn": [], "src": "P"},
+    {"id": "finance.report.advanced", "module": "finance", "minPlan": "GROW", "onDowngrade": "r", "dependsOn": ["reports.basic"], "src": "P"},
+    {"id": "inventory.advanced", "module": "inventory", "minPlan": "GROW", "onDowngrade": "r", "dependsOn": ["inventory.stock.basic"], "src": "P"},
+    {"id": "inventory.warehouse.manage", "module": "inventory", "minPlan": "GROW", "onDowngrade": "r", "dependsOn": ["inventory.stock.basic"], "src": "P"},
+    {"id": "staff.permission.advanced", "module": "staff", "minPlan": "GROW", "onDowngrade": "r", "dependsOn": ["staff.permission.basic"], "src": "P"},
+    {"id": "staff.attendance", "module": "staff", "minPlan": "GROW", "onDowngrade": "r", "dependsOn": ["staff.account.basic"], "src": "A"},
+    {"id": "analytics.advanced", "module": "analytics", "minPlan": "GROW", "onDowngrade": "h", "dependsOn": ["reports.basic"], "src": "P"},
+    {"id": "reports.export.advanced", "module": "reports", "minPlan": "GROW", "onDowngrade": "h", "dependsOn": ["reports.export.csv"], "src": "P"},
+    {"id": "hardware.scale", "module": "hardware", "minPlan": "GROW", "onDowngrade": "h", "dependsOn": ["pos.sale.create"], "src": "A"},
+    {"id": "hardware.label_printer", "module": "hardware", "minPlan": "GROW", "onDowngrade": "h", "dependsOn": ["catalog.product.basic"], "src": "A"},
+    {"id": "crm.loyalty", "module": "crm", "minPlan": "GROW", "onDowngrade": "r", "dependsOn": ["crm.customer.basic"], "src": "A"},
+
+    {"id": "tenancy.multistore.manage", "module": "tenancy", "minPlan": "ELITE", "onDowngrade": "r", "dependsOn": [], "src": "P"},
+    {"id": "dashboard.unified", "module": "dashboard", "minPlan": "ELITE", "onDowngrade": "h", "dependsOn": ["tenancy.multistore.manage"], "src": "P"},
+    {"id": "reports.consolidated", "module": "reports", "minPlan": "ELITE", "onDowngrade": "h", "dependsOn": ["tenancy.multistore.manage", "reports.basic"], "src": "P"},
+    {"id": "analytics.crossstore.compare", "module": "analytics", "minPlan": "ELITE", "onDowngrade": "h", "dependsOn": ["analytics.advanced", "tenancy.multistore.manage"], "src": "P"},
+    {"id": "inventory.transfer.interstore", "module": "inventory", "minPlan": "ELITE", "onDowngrade": "r", "dependsOn": ["inventory.warehouse.manage", "tenancy.multistore.manage"], "src": "P"},
+    {"id": "ai.customer.assistant", "module": "ai", "minPlan": "ELITE", "onDowngrade": "h", "dependsOn": ["analytics.advanced"], "src": "P"},
+    {"id": "staff.performance.evaluate", "module": "staff", "minPlan": "ELITE", "onDowngrade": "r", "dependsOn": ["staff.permission.advanced"], "src": "P"},
+    {"id": "bi.advanced", "module": "bi", "minPlan": "ELITE", "onDowngrade": "h", "dependsOn": ["analytics.advanced"], "src": "P"},
+    {"id": "forecast.advanced", "module": "bi", "minPlan": "ELITE", "onDowngrade": "h", "dependsOn": ["bi.advanced"], "src": "P"}
+  ]
+}

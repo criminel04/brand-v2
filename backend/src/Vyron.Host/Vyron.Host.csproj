@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup><RootNamespace>Vyron.Host</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BuildingBlocks/Vyron.BuildingBlocks.csproj" />
+    <ProjectReference Include="../Modules/Entitlements/Vyron.Entitlements.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../entitlements/catalog.v0.json" Link="catalog.v0.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

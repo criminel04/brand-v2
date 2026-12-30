@@ -1,0 +1,15 @@
+# STATUS: WRITTEN, NOT EXECUTED ON GITHUB. The same script was executed locally in the authoring sandbox
+# (see docs/TEST_RESULTS.md). Backend/app/E2E jobs are added only when that code exists.
+name: foundation-check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Foundation check
+        run: bash scripts/check_foundation.sh

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/BuildingBlocks/Vyron.BuildingBlocks.csproj" />
+  <Project Path="src/Modules/Entitlements/Vyron.Entitlements.csproj" />
+  <Project Path="src/Vyron.Host/Vyron.Host.csproj" />
+  <Project Path="tests/Vyron.BuildingBlocks.Tests/Vyron.BuildingBlocks.Tests.csproj" />
+  <Project Path="tests/Vyron.Entitlements.Tests/Vyron.Entitlements.Tests.csproj" />
+</Solution>

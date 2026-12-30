@@ -1,0 +1,34 @@
+# secrets and local config — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+secrets/
+# build output
+bin/
+obj/
+build/
+.dart_tool/
+.flutter-plugins*
+.packages
+node_modules/
+coverage/
+TestResults/
+# local data
+*.sqlite
+*.sqlite3
+*.db
+backups/
+*.dump
+# IDE / OS
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

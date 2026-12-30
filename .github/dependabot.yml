@@ -1,0 +1,6 @@
+# Free dependency update PRs. NuGet and pub ecosystems are added when backend/app code exists.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: { interval: "weekly" }

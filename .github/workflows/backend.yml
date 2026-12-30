@@ -1,0 +1,40 @@
+# STATUS: WRITTEN, NOT EXECUTED on GitHub. The authoring sandbox has no .NET SDK, Docker or PostgreSQL,
+# so nothing in this workflow has ever run. Pin the action versions before relying on it.
+name: backend
+on:
+  push:
+    paths: ["backend/**", "scripts/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "scripts/**"]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validate_entitlements.py
+      - run: python3 scripts/gen_seed_sql.py && git diff --exit-code backend/db/migrations/0002_seed_plans.sql
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - run: dotnet build backend/Vyron.slnx --configuration Release
+      - run: dotnet test backend/Vyron.slnx --configuration Release --no-build
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: ci_only_password }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env: { PGHOST: 127.0.0.1, PGUSER: postgres, PGPASSWORD: ci_only_password }
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -v ON_ERROR_STOP=1 -f backend/db/migrations/0001_core.sql
+      - run: psql -v ON_ERROR_STOP=1 -f backend/db/migrations/0002_seed_plans.sql
+      - run: psql -v ON_ERROR_STOP=1 -f backend/db/tests/rls_isolation.sql

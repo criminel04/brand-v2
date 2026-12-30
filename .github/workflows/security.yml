@@ -1,0 +1,22 @@
+# STATUS: WRITTEN, NOT EXECUTED on GitHub. Pin every image/action to a version or digest before relying on it.
+# Only free, open-source scanners; no paid service. Private-repo Actions minutes are quota-limited.
+name: security
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Secret scan (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source /repo --no-banner --redact
+      - name: Dependency and config scan (trivy)
+        run: docker run --rm -v "$PWD:/repo" aquasec/trivy:latest fs --exit-code 1 --severity HIGH,CRITICAL --scanners vuln,secret,misconfig /repo
+      - name: Static analysis (semgrep, metrics off)
+        run: docker run --rm -v "$PWD:/src" semgrep/semgrep:latest semgrep scan --config p/owasp-top-ten --metrics=off --error /src
